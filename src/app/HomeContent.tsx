@@ -1,7 +1,6 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import Lottie, { LottieRefCurrentProps } from "lottie-react";
@@ -24,25 +23,7 @@ const stagger = {
     },
 };
 
-const imageReveal = {
-    hidden: { opacity: 0, y: 40, scale: 0.97 },
-    visible: { opacity: 1, y: 0, scale: 1 },
-};
-
-interface ImageData {
-    src: string;
-    alt: string;
-    type: "screen" | "component";
-    order: number;
-    noPaddingBottom: boolean;
-    crop: boolean;
-}
-
-interface HomeContentProps {
-    images: ImageData[];
-}
-
-export default function HomeContent({ images }: HomeContentProps) {
+export default function HomeContent() {
     const shouldReduceMotion = useReducedMotion();
     const [sendPlaneAnim, setSendPlaneAnim] = useState<object | null>(null);
     const [versionAnim, setVersionAnim] = useState<object | null>(null);
@@ -223,91 +204,6 @@ export default function HomeContent({ images }: HomeContentProps) {
     const getInitial = (variant: "hidden" | false) =>
         shouldReduceMotion ? false : variant;
 
-    // Group consecutive component images for grid layout
-    const renderImages = () => {
-        const result: React.ReactNode[] = [];
-        let componentGroup: ImageData[] = [];
-        let globalIndex = 0;
-
-        const flushComponentGroup = () => {
-            if (componentGroup.length > 0) {
-                const startIndex = globalIndex - componentGroup.length;
-                result.push(
-                    <div key={`component-grid-${startIndex}`} className="home-component-grid">
-                        {componentGroup.map((image, i) => {
-                            const componentClasses = `home-card home-card-component${image.noPaddingBottom ? " home-card-component-pb0" : ""}`;
-                            return (
-                                <motion.div
-                                    key={image.src}
-                                    className={componentClasses}
-                                    variants={imageReveal}
-                                    transition={{
-                                        duration: 0.5,
-                                        ease: easeOut,
-                                        delay: shouldReduceMotion ? 0 : 0.15 + (startIndex + i) * 0.12,
-                                    }}
-                                >
-                                    <div className={`home-card-img${image.crop ? " home-card-img-crop" : ""}`}>
-                                        <Image
-                                            src={image.src}
-                                            alt={image.alt}
-                                            width={2000}
-                                            height={1500}
-                                            quality={90}
-                                            sizes="(max-width: 768px) 100vw, 27vw"
-                                            priority={startIndex + i === 0}
-                                        />
-                                    </div>
-                                </motion.div>
-                            );
-                        })}
-                    </div>
-                );
-                componentGroup = [];
-            }
-        };
-
-        for (const image of images) {
-            if (image.type === "component") {
-                componentGroup.push(image);
-            } else {
-                // Flush any pending component group before adding a screen
-                flushComponentGroup();
-                const screenClasses = `home-card home-card-screen${image.noPaddingBottom ? " home-card-screen-pb0" : ""}`;
-                result.push(
-                    <motion.div
-                        key={image.src}
-                        className={screenClasses}
-                        variants={imageReveal}
-                        transition={{
-                            duration: 0.5,
-                            ease: easeOut,
-                            delay: shouldReduceMotion ? 0 : 0.15 + globalIndex * 0.12,
-                        }}
-                    >
-                        <div className={`home-card-img${image.crop ? " home-card-img-crop" : ""}`}>
-                            <Image
-                                src={image.src}
-                                alt={image.alt}
-                                width={4128}
-                                height={2429}
-                                quality={90}
-                                sizes="(max-width: 768px) 100vw, 55vw"
-                                priority={globalIndex === 0}
-                            />
-                        </div>
-                    </motion.div>
-                );
-            }
-            globalIndex++;
-        }
-
-        // Flush any remaining component group
-        flushComponentGroup();
-
-        return result;
-    };
-
     return (
         <div className="home-split">
             {/* Left — Sticky intro */}
@@ -356,24 +252,10 @@ export default function HomeContent({ images }: HomeContentProps) {
                             className="link-inline">Ultramock</Link>, a cinematic mockup tool.
                     </motion.p>
 
-                    <motion.button
-                        variants={fadeUp}
-                        transition={{ duration: 0.25, ease: easeOut }}
-                        onClick={() => {
-                            const gallerySection = document.querySelector('.home-right');
-                            if (gallerySection) {
-                                gallerySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            }
-                        }}
-                        className="home-btn-view-work"
-                    >
-                        View work
-                    </motion.button>
-
                     <motion.div
                         variants={fadeUp}
                         transition={{ duration: 0.25, ease: easeOut }}
-                        className="home-actions"
+                        className="home-actions mt-4"
                     >
                         <Link
                             href="https://x.com/joshmillgate"
@@ -697,29 +579,6 @@ export default function HomeContent({ images }: HomeContentProps) {
                     </motion.div>
                 </div>
             </motion.aside>
-
-            {/* Right — Scrolling showcase */}
-            <motion.section
-                className="home-right"
-                variants={stagger}
-                initial={getInitial("hidden")}
-                animate="visible"
-            >
-                {renderImages()}
-
-                {/* Bottom message */}
-                <motion.div
-                    variants={fadeUp}
-                    transition={{ duration: 0.25, ease: easeOut }}
-                    className="home-meta"
-                    style={{ justifyContent: 'center', marginTop: 40, marginBottom: 0 }}
-                >
-                    more work images coming soon
-                </motion.div>
-
-                {/* Spacer so the last card isn't flush with the bottom */}
-                <div className="h-24" />
-            </motion.section>
         </div>
     );
 }
