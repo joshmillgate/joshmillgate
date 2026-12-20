@@ -353,9 +353,7 @@ export default function HomeContent({ images }: HomeContentProps) {
                     >
                         Currently building <Link href="https://ultramock.io" target="_blank"
                             rel="noopener noreferrer"
-                            className="link-inline">Ultramock</Link>, a cinematic mockup tool, and <Link href="https://cuppa.tax" target="_blank"
-                            rel="noopener noreferrer"
-                            className="link-inline">Cuppa</Link>, a minimalist finance tracker for Freelancers.
+                            className="link-inline">Ultramock</Link>, a cinematic mockup tool.
                     </motion.p>
 
                     <motion.button
@@ -460,18 +458,6 @@ export default function HomeContent({ images }: HomeContentProps) {
                                 </div>
                                 <div className="home-work-item-right">
                                     <div className="home-work-description">Cinematic mockups</div>
-                                    <ArrowUpRight className="home-work-external-icon" size={14} strokeWidth={2} />
-                                </div>
-                            </Link>
-                            <Link
-                                href="https://cuppa.tax"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="home-work-item"
-                            >
-                                <div className="home-work-title">Cuppa</div>
-                                <div className="home-work-item-right">
-                                    <div className="home-work-description">Delightful finance tracker</div>
                                     <ArrowUpRight className="home-work-external-icon" size={14} strokeWidth={2} />
                                 </div>
                             </Link>
